@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche de Dépouillement - Traumatologie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none; }
+            .print-break { page-break-after: always; }
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+        
+        @media (max-width: 640px) {
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-5xl">
+        <div class="bg-white rounded-lg shadow-lg p-6 md:p-8">
+            <!-- Header -->
+            <div class="border-b-4 border-blue-600 pb-4 mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">FICHE DE DÉPOUILLEMENT</h1>
+                <p class="text-sm text-gray-600 mt-1">Traumatologie</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="no-print flex flex-wrap gap-3 mb-6">
+                <button onclick="saveDraft()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                    💾 Sauvegarder
+                </button>
+                <button onclick="loadDrafts()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                    📂 Charger
+                </button>
+                <button onclick="newForm()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                    📄 Nouveau
+                </button>
+                <button onclick="exportData()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                    📥 Exporter JSON
+                </button>
+                <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                    🖨️ Imprimer
+                </button>
+            </div>
+
+            <form id="traumaForm">
+                <!-- Section I: Identification du Patient -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 bg-blue-100 px-4 py-2 rounded-t-lg">
+                        I. IDENTIFICATION DU PATIENT
+                    </h2>
+                    <div class="border border-blue-100 rounded-b-lg p-4 space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de dossier</label>
+                                <input type="text" name="numero_dossier" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Âge</label>
+                                <input type="number" name="age" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Sexe</label>
+                                <div class="flex gap-6">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="sexe" value="M" class="mr-2">
+                                        <span>M</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="sexe" value="F" class="mr-2">
+                                        <span>F</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Date d'admission</label>
+                                <input type="date" name="date_admission" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section II: Type de Traumatisme -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 bg-green-100 px-4 py-2 rounded-t-lg">
+                        II. TYPE DE TRAUMATISME ET ORGANE TOUCHÉ
+                    </h2>
+                    <div class="border border-green-100 rounded-b-lg p-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Type de traumatisme</label>
+                            <div class="checkbox-group">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_trauma" value="Fermé" class="mr-2">
+                                    <span>Fermé</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_trauma" value="Ouvert" class="mr-2">
+                                    <span>Ouvert</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_trauma" value="Pénétrant" class="mr-2">
+                                    <span>Pénétrant</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_trauma" value="Contondant" class="mr-2">
+                                    <span>Contondant</span>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <label class="block text-sm text-gray-600 mb-1">Autre :</label>
+                                <input type="text" name="type_trauma_autre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Organe le plus touché</label>
+                            <div class="checkbox-group">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Crâne / Cerveau" class="mr-2">
+                                    <span>Crâne / Cerveau</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Thorax" class="mr-2">
+                                    <span>Thorax</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Abdomen" class="mr-2">
+                                    <span>Abdomen</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Membres supérieurs" class="mr-2">
+                                    <span>Membres supérieurs</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Membres inférieurs" class="mr-2">
+                                    <span>Membres inférieurs</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Rachis" class="mr-2">
+                                    <span>Rachis</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="organe" value="Bassin" class="mr-2">
+                                    <span>Bassin</span>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <label class="block text-sm text-gray-600 mb-1">Autre :</label>
+                                <input type="text" name="organe_autre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Lésions associées</label>
+                            <textarea name="lesions_associees" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section III: Mécanisme et Type Lésionnel -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 bg-yellow-100 px-4 py-2 rounded-t-lg">
+                        III. MÉCANISME ET TYPE LÉSIONNEL
+                    </h2>
+                    <div class="border border-yellow-100 rounded-b-lg p-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Mécanisme de l'accident</label>
+                            <div class="checkbox-group">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="mecanisme" value="AVP" class="mr-2">
+                                    <span>Accident de la voie publique (AVP)</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="mecanisme" value="Chute" class="mr-2">
+                                    <span>Chute</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="mecanisme" value="Agression" class="mr-2">
+                                    <span>Agression</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="mecanisme" value="Accident de travail" class="mr-2">
+                                    <span>Accident de travail</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="mecanisme" value="Accident domestique" class="mr-2">
+                                    <span>Accident domestique</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="mecanisme" value="Sport" class="mr-2">
+                                    <span>Sport</span>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <label class="block text-sm text-gray-600 mb-1">Autre :</label>
+                                <input type="text" name="mecanisme_autre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description détaillée</label>
+                            <textarea name="description_detaillee" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Type de lésion</label>
+                            <div class="checkbox-group">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_lesion" value="Fracture" class="mr-2">
+                                    <span>Fracture</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_lesion" value="Contusion" class="mr-2">
+                                    <span>Contusion</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_lesion" value="Plaie" class="mr-2">
+                                    <span>Plaie</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_lesion" value="Hémorragie" class="mr-2">
+                                    <span>Hémorragie</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_lesion" value="Brûlure" class="mr-2">
+                                    <span>Brûlure</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="type_lesion" value="Luxation" class="mr-2">
+                                    <span>Luxation</span>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <label class="block text-sm text-gray-600 mb-1">Autre :</label>
+                                <input type="text" name="type_lesion_autre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section IV: Délai de Prise en Charge -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 bg-red-100 px-4 py-2 rounded-t-lg">
+                        IV. DÉLAI DE PRISE EN CHARGE
+                    </h2>
+                    <div class="border border-red-100 rounded-b-lg p-4 space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Date et heure du choc</label>
+                                <input type="datetime-local" name="datetime_choc" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="calculateDelays()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Date et heure d'admission</label>
+                                <input type="datetime-local" name="datetime_admission" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="calculateDelays()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Délai choc - admission</label>
+                            <input type="text" name="delai_choc_admission" readonly class="w-full border border-gray-300 bg-gray-50 rounded-lg px-3 py-2">
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Date et heure de consultation</label>
+                                <input type="datetime-local" name="datetime_consultation" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="calculateDelays()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Délai admission - consultation</label>
+                                <input type="text" name="delai_admission_consultation" readonly class="w-full border border-gray-300 bg-gray-50 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section V: Évolution Clinique -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 bg-purple-100 px-4 py-2 rounded-t-lg">
+                        V. ÉVOLUTION CLINIQUE
+                    </h2>
+                    <div class="border border-purple-100 rounded-b-lg p-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Traitement initial</label>
+                            <div class="flex flex-wrap gap-6">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="traitement" value="Médical" class="mr-2">
+                                    <span>Médical</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="traitement" value="Chirurgical" class="mr-2">
+                                    <span>Chirurgical</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="traitement" value="Mixte" class="mr-2">
+                                    <span>Mixte</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Cicatrisation</label>
+                            <div class="flex flex-wrap gap-6 mb-2">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="cicatrisation" value="Favorable" class="mr-2">
+                                    <span>Favorable</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="cicatrisation" value="Retardée" class="mr-2">
+                                    <span>Retardée</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="cicatrisation" value="Compliquée" class="mr-2">
+                                    <span>Compliquée</span>
+                                </label>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Délai (jours)</label>
+                                    <input type="number" name="cicatrisation_delai" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Observations</label>
+                                    <input type="text" name="cicatrisation_obs" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Reprise des fonctions</label>
+                            <div class="flex flex-wrap gap-6 mb-2">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="reprise_fonctions" value="Complète" class="mr-2">
+                                    <span>Complète</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="reprise_fonctions" value="Partielle" class="mr-2">
+                                    <span>Partielle</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="reprise_fonctions" value="Absente" class="mr-2">
+                                    <span>Absente</span>
+                                </label>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Délai (jours/semaines)</label>
+                                    <input type="text" name="reprise_fonctions_delai" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-2">Rééducation</label>
+                                    <div class="flex gap-6">
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="radio" name="reeducation" value="Oui" class="mr-2">
+                                            <span>Oui</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="radio" name="reeducation" value="Non" class="mr-2">
+                                            <span>Non</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Complications</label>
+                            <div class="checkbox-group">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="complications" value="Aucune" class="mr-2">
+                                    <span>Aucune</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="complications" value="Infection" class="mr-2">
+                                    <span>Infection</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="complications" value="Hémorragie" class="mr-2">
+                                    <span>Hémorragie</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="complications" value="Thrombose" class="mr-2">
+                                    <span>Thrombose</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="complications" value="Séquelles neurologiques" class="mr-2">
+                                    <span>Séquelles neurologiques</span>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <label class="block text-sm text-gray-600 mb-1">Autre :</label>
+                                <input type="text" name="complications_autre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Durée d'hospitalisation (jours)</label>
+                                <input type="number" name="duree_hospitalisation" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Issue</label>
+                                <select name="issue" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">Sélectionner...</option>
+                                    <option value="Guérison">Guérison</option>
+                                    <option value="Amélioration">Amélioration</option>
+                                    <option value="Transfert">Transfert</option>
+                                    <option value="Décès">Décès</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Autre issue :</label>
+                            <input type="text" name="issue_autre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section VI: Observations Complémentaires -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 bg-indigo-100 px-4 py-2 rounded-t-lg">
+                        VI. OBSERVATIONS COMPLÉMENTAIRES
+                    </h2>
+                    <div class="border border-indigo-100 rounded-b-lg p-4">
+                        <textarea name="observations" rows="6" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Notes additionnelles, commentaires..."></textarea>
+                    </div>
+                </section>
+            </form>
+
+            <!-- Status Message -->
+            <div id="statusMessage" class="no-print hidden mt-4 p-4 rounded-lg"></div>
+        </div>
+    </div>
+
+    <!-- Modal for Loading Drafts -->
+    <div id="loadModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto p-6">
+            <h3 class="text-xl font-bold mb-4">Charger une fiche sauvegardée</h3>
+            <div id="draftsList"></div>
+            <button onclick="closeModal()" class="mt-4 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        // Calculate time delays automatically
+        function calculateDelays() {
+            const choc = document.querySelector('input[name="datetime_choc"]').value;
+            const admission = document.querySelector('input[name="datetime_admission"]').value;
+            const consultation = document.querySelector('input[name="datetime_consultation"]').value;
+
+            if (choc && admission) {
+                const diff1 = new Date(admission) - new Date(choc);
+                const hours1 = Math.floor(diff1 / (1000 * 60 * 60));
+                const minutes1 = Math.floor((diff1 % (1000 * 60 * 60)) / (1000 * 60));
+                document.querySelector('input[name="delai_choc_admission"]').value = `${hours1}h ${minutes1}min`;
+            }
+
+            if (admission && consultation) {
+                const diff2 = new Date(consultation) - new Date(admission);
+                const hours2 = Math.floor(diff2 / (1000 * 60 * 60));
+                const minutes2 = Math.floor((diff2 % (1000 * 60 * 60)) / (1000 * 60));
+                document.querySelector('input[name="delai_admission_consultation"]').value = `${hours2}h ${minutes2}min`;
+            }
+        }
+
+        // Get form data
+        function getFormData() {
+            const form = document.getElementById('traumaForm');
+            const formData = new FormData(form);
+            const data = {
+                timestamp: new Date().toISOString()
+            };
+
+            // Handle regular inputs
+            for (let [key, value] of formData.entries()) {
+                if (key === 'type_trauma' || key === 'organe' || key === 'mecanisme' || 
+                    key === 'type_lesion' || key === 'traitement' || key === 'complications') {
+                    if (!data[key]) data[key] = [];
+                    data[key].push(value);
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            // Handle checkboxes that weren't checked
+            const checkboxGroups = ['type_trauma', 'organe', 'mecanisme', 'type_lesion', 'traitement', 'complications'];
+            checkboxGroups.forEach(group => {
+                if (!data[group]) data[group] = [];
+            });
+
+            return data;
+        }
+
+        // Set form data
+        function setFormData(data) {
+            const form = document.getElementById('traumaForm');
+            
+            // Clear all checkboxes and radio buttons first
+            form.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            form.querySelectorAll('input[type="radio"]').forEach(rb => rb.checked = false);
+
+            Object.keys(data).forEach(key => {
+                if (key === 'timestamp') return;
+
+                const elements = form.querySelectorAll(`[name="${key}"]`);
+                
+                elements.forEach(element => {
+                    if (element.type === 'checkbox') {
+                        if (Array.isArray(data[key]) && data[key].includes(element.value)) {
+                            element.checked = true;
+                        }
+                    } else if (element.type === 'radio') {
+                        if (element.value === data[key]) {
+                            element.checked = true;
+                        }
+                    } else {
+                        element.value = data[key] || '';
+                    }
+                });
+            });
+
+            calculateDelays();
+        }
+
+        // Save draft
+        function saveDraft() {
+            const data = getFormData();
+            const dossierNum = data.numero_dossier || 'Sans_numero';
+            const key = `trauma_${dossierNum}_${Date.now()}`;
+            
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+                showStatus('Fiche sauvegardée avec succès!', 'success');
+            } catch (error) {
+                showStatus('Erreur lors de la sauvegarde: ' + error.message, 'error');
+            }
+        }
+
+        // Load drafts list
+        function loadDrafts() {
+            const draftsList = document.getElementById('draftsList');
+            const keys = Object.keys(localStorage).filter(k => k.startsWith('trauma_'));
+            
+            if (keys.length === 0) {
+                draftsList.innerHTML = '<p class="text-gray-600">Aucune fiche sauvegardée.</p>';
+            } else {
+                let html = '<div class="space-y-2">';
+                keys.forEach(key => {
+                    const data = JSON.parse(localStorage.getItem(key));
+                    const date = new Date(data.timestamp).toLocaleString('fr-FR');
+                    const dossier = data.numero_dossier || 'Sans numéro';
+                    html += `
+                        <div class="border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50">
+                            <div>
+                                <p class="font-medium">Dossier: ${dossier}</p>
+                                <p class="text-sm text-gray-600">${date}</p>
+                            </div>
+                            <div class="space-x-2">
+                                <button onclick="loadDraft('${key}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">Charger</button>
+                                <button onclick="deleteDraft('${key}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">Supprimer</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                draftsList.innerHTML = html;
+            }
+            
+            document.getElementById('loadModal').classList.remove('hidden');
+        }
+
+        // Load specific draft
+        function loadDraft(key) {
+            const data = JSON.parse(localStorage.getItem(key));
+            setFormData(data);
+            closeModal();
+            showStatus('Fiche chargée avec succès!', 'success');
+        }
+
+        // Delete draft
+        function deleteDraft(key) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette fiche?')) {
+                localStorage.removeItem(key);
+                loadDrafts();
+                showStatus('Fiche supprimée.', 'success');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('loadModal').classList.add('hidden');
+        }
+
+        // New form
+        function newForm() {
+            if (confirm('Êtes-vous sûr de vouloir créer une nouvelle fiche? Les données non sauvegardées seront perdues.')) {
+                document.getElementById('traumaForm').reset();
+                showStatus('Nouvelle fiche créée.', 'success');
+            }
+        }
+
+        // Export data as JSON
+        function exportData() {
+            const data = getFormData();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fiche_trauma_${data.numero_dossier || 'export'}_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showStatus('Données exportées en JSON!', 'success');
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = `no-print p-4 rounded-lg ${type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+            statusDiv.textContent = message;
+            statusDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                statusDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Auto-save every 2 minutes
+        setInterval(() => {
+            const data = getFormData();
+            if (data.numero_dossier) {
+                saveDraft();
+            }
+        }, 120000);
+    </script>
+</body>
+</html>
